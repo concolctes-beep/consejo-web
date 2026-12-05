@@ -96,7 +96,32 @@
     
     </div> <!-- Cierre del carrusel -->
 
+    <!-- BANNER DINÁMICO: OBSERVATORIO DE LA JUSTICIA (SOLO SI HAY CONVOCATORIA ABIERTA) -->
+    {% if encuesta_activa %}
+    <div class="my-4 p-4 rounded border border-warning shadow-lg" style="background: linear-gradient(135deg, #07101c 0%, #0d213a 100%); border-left: 5px solid #D4AF37 !important;">
+        <div class="row align-items-center g-3">
+            <div class="col-12 col-md-8 text-center text-md-start">
+                <span class="badge bg-warning text-dark text-uppercase fw-bold mb-2">
+                    <i class="bi bi-broadcast me-1"></i> Convocatoria Abierta
+                </span>
+                <h4 class="font-serif-formal text-warning text-uppercase mb-1">
+                    Observatorio de la Justicia — {{ encuesta_activa.titulo }}
+                </h4>
+                <p class="text-white opacity-75 small mb-0">
+                    La urna virtual se encuentra habilitada para los profesionales matriculados de las cinco circunscripciones.
+                </p>
+            </div>
+            <div class="col-12 col-md-4 text-center text-md-end">
+                <a href="{% url 'acceso_encuesta' %}" class="btn btn-dorado px-4 py-2 fw-bold shadow-sm">
+                    <i class="bi bi-check2-square me-2"></i>Participar Ahora
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
     <!-- SECCIÓN: BOTONERA DE CIRCUNSCRIPCIONES UNIFICADA (PREMIUM) -->
+
     <div class="my-5 text-center">
         <h2 class="h4 mb-4 text-white text-uppercase tracking-wider font-serif-formal" style="letter-spacing: 2px;">Colegios por Circunscripción</h2>
         

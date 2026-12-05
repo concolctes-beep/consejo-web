@@ -1,0 +1,56 @@
+{% extends 'web_institucional/base.html' %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-12 col-md-9 col-lg-7">
+            <div class="card text-white shadow-lg border-0" style="background-color: #07101c; border-top: 4px solid #D4AF37 !important;">
+                <div class="card-body p-4 p-md-5">
+
+                    <div class="text-center mb-4">
+                        <span class="badge bg-warning text-dark text-uppercase fw-bold mb-2">Urna Virtual Habilitada</span>
+                        <h3 class="text-uppercase fw-bold mb-1" style="color: #D4AF37;">{{ encuesta.titulo }}</h3>
+                        {% if encuesta.descripcion %}
+                            <p class="text-white opacity-75 small mt-2">{{ encuesta.descripcion }}</p>
+                        {% endif %}
+                    </div>
+
+                    <div class="p-2 px-3 rounded mb-4 small" style="background-color: rgba(212, 175, 55, 0.08); border-left: 3px solid #D4AF37;">
+                        <span class="text-warning fw-bold">Votante validado:</span> {{ abogado.nombre_completo }} (Mat: {{ abogado.matricula }} - {{ abogado.get_circunscripcion_display }})
+                    </div>
+
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} small">{{ message }}</div>
+                        {% endfor %}
+                    {% endif %}
+
+                    <form method="POST">
+                        {% csrf_token %}
+                        {% for pregunta in preguntas %}
+                            <div class="mb-4 p-3 rounded border border-secondary bg-dark bg-opacity-50">
+                                <p class="fw-bold text-warning mb-3">{{ pregunta.orden }}. {{ pregunta.texto_pregunta }}</p>
+                                {% for opcion in pregunta.opciones.all %}
+                                    <div class="form-check mb-2">
+                                        <input class="form-check-input" type="radio" name="pregunta_{{ pregunta.id }}" id="op_{{ opcion.id }}" value="{{ opcion.id }}" required>
+                                        <label class="form-check-label text-white" for="op_{{ opcion.id }}">{{ opcion.texto_opcion }}</label>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% endfor %}
+
+                        <div class="p-3 rounded small text-center text-white mb-4" style="background-color: rgba(212, 175, 55, 0.08); border: 1px solid rgba(212, 175, 55, 0.3);">
+                            Al presionar enviar, su voto ingresará de forma <strong class="text-warning">100% anónima</strong> y se habilitarán los resultados parciales.
+                        </div>
+
+                        <button type="submit" class="btn fw-bold w-100 py-2 shadow" style="background-color: #D4AF37; color: #07101c; border: none;">
+                            Emitir Voto Anónimo
+                        </button>
+                    </form>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

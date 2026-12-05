@@ -35,18 +35,16 @@
                         El Consejo
                     </a>
                     <ul class="dropdown-menu dropdown-menu-dark border-warning bg-opacity-95" style="background-color: #07101c; z-index: 1040;">
-                        <li><a class="dropdown-item text-warning fw-bold" href="{% url 'autoridades' %}">🏛️ Autoridades</a></li>
-                        <li><a class="dropdown-item text-white" href="{% url 'mision_funcion' %}">📜 Misión y Función</a></li>
-                        <li><a class="dropdown-item text-white" href="https://www.facebook.com/people/Tribunal-de-Disciplina-Ctes/100078916214886/" target="_blank">⚖️ Tribunal de Disciplina</a></li>
-
+                        <li><a class="dropdown-item text-warning fw-bold" href="{% url 'autoridades' %}"><i class="bi bi-bank2 me-2"></i>Autoridades</a></li>
+                        <li><a class="dropdown-item text-white" href="{% url 'mision_funcion' %}"><i class="bi bi-file-earmark-text text-warning me-2"></i>Misión y Función</a></li>
+                        <li><a class="dropdown-item text-white" href="https://www.facebook.com/people/Tribunal-de-Disciplina-Ctes/100078916214886/" target="_blank"><i class="bi bi-shield-check text-warning me-2"></i>Tribunal de Disciplina</a></li>
                         <li><hr class="dropdown-divider border-secondary"></li>
-                        <li><a class="dropdown-item text-white" href="{% url 'reglamentos' %}">📁 Estatuto y Reglamentos</a></li>
+                        <li><a class="dropdown-item text-white" href="{% url 'reglamentos' %}"><i class="bi bi-folder2-open text-warning me-2"></i>Estatuto y Reglamentos</a></li>
 
                     </ul>
                 </li>
 
                 <!-- Botón Biblioteca -->
-                <!-- Botón Biblioteca (Conectado a tus PDF) -->
                 <li class="nav-item">
                     <a class="nav-link text-white px-3" href="{% url 'reglamentos' %}">Biblioteca</a>
                 </li>
@@ -54,12 +52,20 @@
                 <!-- Botón Portal del Matriculado (Desplegable de Trámites) -->
                 <li class="nav-item dropdown ms-lg-2 mt-2 mt-lg-0">
                     <a class="btn btn-dorado btn-sm px-3 py-2 text-decoration-none fw-bold dropdown-toggle" href="#" id="navbarDropdownMatricula" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                        👤 Portal del Matriculado
+                        <i class="bi bi-person-badge me-1"></i> Portal del Matriculado
                     </a>
                     <ul class="dropdown-menu dropdown-menu-end bg-dark border border-warning shadow-lg" aria-labelledby="navbarDropdownMatricula" style="background-color: #0b192c !important;">
                         <li>
+                            <a class="dropdown-item text-warning fw-bold py-2 font-serif-formal" href="{% url 'acceso_encuesta' %}" style="font-size: 0.9rem;">
+                                <i class="bi bi-bar-chart-line me-2"></i>Observatorio de la Justicia (Encuesta)
+                            </a>
+                        </li>
+                        <li>
+                            <hr class="dropdown-divider border-warning opacity-25">
+                        </li>
+                        <li>
                             <a class="dropdown-item text-white py-2 font-serif-formal" href="https://juscorrientes.gov.ar" target="_blank" style="font-size: 0.9rem;">
-                                🔍 Consulta de Matrícula Unificada
+                                <i class="bi bi-search text-warning me-2"></i>Consulta de Matrícula Unificada
                             </a>
                         </li>
                         <li>
@@ -67,7 +73,7 @@
                         </li>
                         <li>
                             <a class="dropdown-item text-white py-2 font-serif-formal" href="{% url 'reglamentos' %}" style="font-size: 0.9rem;">
-                                📋 Requisitos de Inscripción Provincial
+                                <i class="bi bi-card-checklist text-warning me-2"></i>Requisitos de Inscripción Provincial
                             </a>
                         </li>
                     </ul>

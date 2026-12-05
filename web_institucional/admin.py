@@ -55,3 +55,59 @@ class AbogadoMatriculadoAdmin(admin.ModelAdmin):
     
     # Permite a la secretaria validar o congelar cuentas desde la lista sin entrar al registro
     list_editable = ('esta_validado',)
+
+from .models import (
+    EncuestaSemestral, PreguntaEncuesta, OpcionRespuesta, 
+    ParticipacionSemestral, VotoRespuesta
+)
+
+
+class OpcionInline(admin.TabularInline):
+    model = OpcionRespuesta
+    extra = 3  # Muestra 3 renglones listos para cargar opciones en cada pregunta
+
+
+@admin.register(PreguntaEncuesta)
+class PreguntaEncuestaAdmin(admin.ModelAdmin):
+    list_display = ('orden', 'texto_pregunta', 'encuesta')
+    list_filter = ('encuesta',)
+    inlines = [OpcionInline]
+
+
+class PreguntaInline(admin.TabularInline):
+    model = PreguntaEncuesta
+    extra = 1
+    show_change_link = True  # Permite entrar con un clic a cargarle sus opciones
+
+
+@admin.register(EncuestaSemestral)
+class EncuestaSemestralAdmin(admin.ModelAdmin):
+    list_display = ('titulo', 'fecha_apertura', 'fecha_cierre', 'activa')
+    list_editable = ('activa',)
+    inlines = [PreguntaInline]
+
+
+@admin.register(ParticipacionSemestral)
+class ParticipacionSemestralAdmin(admin.ModelAdmin):
+    list_display = ('abogado', 'encuesta', 'fecha_participacion')
+    list_filter = ('encuesta', 'fecha_participacion')
+    search_fields = ('abogado__nombre_completo', 'abogado__matricula')
+
+
+@admin.register(VotoRespuesta)
+class VotoRespuestaAdmin(admin.ModelAdmin):
+    list_display = ('encuesta', 'pregunta', 'opcion', 'circunscripcion', 'fecha_voto')
+    list_filter = ('encuesta', 'circunscripcion', 'pregunta')
+
+from .models import EstadoPadronCircunscripcion, RegistroVisita
+
+@admin.register(EstadoPadronCircunscripcion)
+class EstadoPadronCircunscripcionAdmin(admin.ModelAdmin):
+    list_display = ('circunscripcion', 'padron_remitido', 'fecha_actualizacion')
+    list_editable = ('padron_remitido',)
+
+@admin.register(RegistroVisita)
+class RegistroVisitaAdmin(admin.ModelAdmin):
+    list_display = ('seccion', 'ubicacion', 'fecha')
+    list_filter = ('seccion', 'fecha', 'ubicacion')
+    readonly_fields = ('seccion', 'ubicacion', 'fecha')

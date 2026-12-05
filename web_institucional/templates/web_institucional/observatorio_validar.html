@@ -1,0 +1,108 @@
+{% extends 'web_institucional/base.html' %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-12 col-md-8 col-lg-5">
+            <div class="card text-white shadow-lg border-0" style="background-color: #07101c; border-top: 4px solid #D4AF37 !important;">
+                <div class="card-body p-4 p-md-5 text-center">
+                    
+                    <h3 class="text-uppercase fw-bold mb-1" style="color: #D4AF37; letter-spacing: 1px;">Verificación de Identidad</h3>
+                    <p class="text-white opacity-75 small mb-4">Observatorio de la Justicia - CSCAC</p>
+
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show text-start small" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+
+                    <!-- Datos del Matriculado con buen contraste -->
+                    <div class="p-3 rounded text-start mb-4" style="background-color: rgba(212, 175, 55, 0.08); border-left: 3px solid #D4AF37;">
+                        <div class="small text-white">
+                            <span class="text-warning fw-bold">Matriculado:</span> {{ abogado.nombre_completo }}<br>
+                            <span class="text-warning fw-bold">Matrícula:</span> {{ abogado.matricula }}<br>
+                            <span class="text-warning fw-bold">Correo destino:</span> {{ abogado.correo_electronico }}
+                        </div>
+                    </div>
+
+                    <form method="POST" id="form-pin">
+                        {% csrf_token %}
+                        <!-- Campo oculto que junta los 6 dígitos para enviarlo a Python -->
+                        <input type="hidden" name="codigo_pin" id="codigo_pin_completo">
+
+                        <label class="form-label text-warning small fw-bold mb-3">
+                            Ingrese el Código PIN de 6 dígitos recibido en su correo:
+                        </label>
+
+                        <!-- Los 6 cuadraditos individuales -->
+                        <div class="d-flex justify-content-center gap-2 mb-4" id="pin-boxes">
+                            <input type="text" class="form-control text-center fw-bold fs-4 text-white bg-dark border-warning pin-digit" maxlength="1" inputmode="numeric" pattern="[0-9]*" style="width: 46px; height: 54px;" required autofocus>
+                            <input type="text" class="form-control text-center fw-bold fs-4 text-white bg-dark border-warning pin-digit" maxlength="1" inputmode="numeric" pattern="[0-9]*" style="width: 46px; height: 54px;" required>
+                            <input type="text" class="form-control text-center fw-bold fs-4 text-white bg-dark border-warning pin-digit" maxlength="1" inputmode="numeric" pattern="[0-9]*" style="width: 46px; height: 54px;" required>
+                            <input type="text" class="form-control text-center fw-bold fs-4 text-white bg-dark border-warning pin-digit" maxlength="1" inputmode="numeric" pattern="[0-9]*" style="width: 46px; height: 54px;" required>
+                            <input type="text" class="form-control text-center fw-bold fs-4 text-white bg-dark border-warning pin-digit" maxlength="1" inputmode="numeric" pattern="[0-9]*" style="width: 46px; height: 54px;" required>
+                            <input type="text" class="form-control text-center fw-bold fs-4 text-white bg-dark border-warning pin-digit" maxlength="1" inputmode="numeric" pattern="[0-9]*" style="width: 46px; height: 54px;" required>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn fw-bold py-2 shadow" style="background-color: #D4AF37; color: #07101c; border: none;">
+                                Confirmar y Validar Matrícula
+                            </button>
+                            <a href="{% url 'registro_observatorio_oculto' %}" class="btn btn-outline-secondary btn-sm text-white mt-2">
+                                Volver al formulario de registro
+                            </a>
+                        </div>
+                    </form>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const inputs = document.querySelectorAll(".pin-digit");
+    const hiddenInput = document.getElementById("codigo_pin_completo");
+    const form = document.getElementById("form-pin");
+
+    inputs.forEach((input, index) => {
+        // Al escribir un número, salta solo al siguiente cuadradito
+        input.addEventListener("input", (e) => {
+            e.target.value = e.target.value.replace(/[^0-9]/g, "");
+            if (e.target.value && index < inputs.length - 1) {
+                inputs[index + 1].focus();
+            }
+        });
+
+        // Al apretar borrar (Backspace), vuelve al cuadradito anterior
+        input.addEventListener("keydown", (e) => {
+            if (e.key === "Backspace" && !e.target.value && index > 0) {
+                inputs[index - 1].focus();
+            }
+        });
+
+        // Si el abogado pega los 6 números juntos desde el correo, los reparte solos
+        input.addEventListener("paste", (e) => {
+            e.preventDefault();
+            const pastedData = e.clipboardData.getData("text").replace(/[^0-9]/g, "").slice(0, 6);
+            pastedData.split("").forEach((char, i) => {
+                if (inputs[i]) inputs[i].value = char;
+            });
+            const nextIndex = Math.min(pastedData.length, inputs.length - 1);
+            inputs[nextIndex].focus();
+        });
+    });
+
+    // Antes de enviar el formulario, junta los 6 cuadraditos en el campo oculto
+    form.addEventListener("submit", function() {
+        let code = "";
+        inputs.forEach(input => code += input.value);
+        hiddenInput.value = code;
+    });
+});
+</script>
+{% endblock %}

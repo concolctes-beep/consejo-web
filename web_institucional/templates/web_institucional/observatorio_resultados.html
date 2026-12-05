@@ -1,0 +1,127 @@
+{% extends 'web_institucional/base.html' %}
+
+{% block content %}
+<div class="container my-4">
+    <div class="row justify-content-center">
+        <div class="col-12 col-lg-10">
+            <div class="card text-white shadow-lg border-0" style="background-color: #07101c; border-top: 4px solid #D4AF37 !important;">
+                <div class="card-body p-3 p-md-4">
+
+                    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-3">
+                        <div>
+                            <span class="badge {% if esta_abierta %}bg-success{% else %}bg-secondary{% endif %} text-uppercase mb-1">
+                                {% if esta_abierta %}Votación en Curso (Parcial){% else %}Período Cerrado (Final){% endif %}
+                            </span>
+                            <h4 class="text-uppercase fw-bold mb-0" style="color: #D4AF37;">{{ encuesta.titulo }}</h4>
+                        </div>
+
+                        <div data-bs-theme="dark">
+                            <label class="form-label text-white-50 small mb-1 d-block">Archivo Histórico:</label>
+                            <select class="form-select form-select-sm text-white border-warning" style="background-color: #0d1b2e;" onchange="if(this.value) window.location.href=this.value;">
+                                {% for item in todas_las_encuestas %}
+                                    <option value="{% url 'resultados_encuesta' item.id %}" {% if item.id == encuesta.id %}selected{% endif %}>
+                                        {{ item.titulo }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-success py-2 small mb-3">{{ message }}</div>
+                        {% endfor %}
+                    {% endif %}
+
+                    <div class="py-2 px-3 rounded mb-4 d-flex align-items-center justify-content-between" style="background-color: rgba(212, 175, 55, 0.1); border: 1px solid rgba(212, 175, 55, 0.3);">
+                        <span class="text-white small">Matriculados participantes en este período:</span>
+                        <span class="text-warning fw-bold fs-5">{{ total_participantes }}</span>
+                    </div>
+
+                    {% for item in datos_preguntas %}
+                        <div class="mb-3 p-3 rounded border border-secondary bg-dark bg-opacity-50 pregunta-bloque">
+                            <p class="fw-bold text-warning small mb-3">{{ item.pregunta }}</p>
+                            <div class="row align-items-center g-3">
+                                <div class="col-12 col-md-7">
+                                    {% for op in item.opciones %}
+                                        <div class="mb-2 opcion-item" data-pct="{{ op.porcentaje }}" data-idx="{{ forloop.counter0 }}">
+                                            <div class="d-flex justify-content-between small mb-1">
+                                                <span><span class="punto-color d-inline-block rounded-circle me-1" style="width:10px;height:10px;"></span>{{ op.texto }}</span>
+                                                <span class="fw-bold text-warning">{{ op.porcentaje }}% ({{ op.cantidad }})</span>
+                                            </div>
+                                            <div class="progress bg-secondary bg-opacity-25" style="height: 9px;">
+                                                <div class="progress-bar barra-dinamica" data-pct="{{ op.porcentaje }}"></div>
+                                            </div>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                                <div class="col-12 col-md-5 d-flex justify-content-center">
+                                    <div class="torta-css rounded-circle shadow" style="width: 145px; height: 145px; border: 3px solid #07101c;"></div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+
+                    <div class="p-3 rounded border border-secondary bg-dark bg-opacity-50 mt-3">
+                        <h6 class="text-uppercase fw-bold text-warning small mb-3">Participación por Circunscripción</h6>
+                        <div class="row g-2">
+                            {% for circ in por_circunscripcion %}
+                                <div class="col-12 col-md-6">
+                                    <div class="d-flex justify-content-between small mb-1">
+                                        <span>{{ circ.nombre }}</span>
+                                        <span class="text-white-50">{{ circ.porcentaje }}% ({{ circ.cantidad }})</span>
+                                    </div>
+                                    <div class="progress bg-secondary bg-opacity-25" style="height: 8px;">
+                                        <div class="progress-bar bg-info barra-dinamica" data-pct="{{ circ.porcentaje }}"></div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="text-center mt-4 pt-3 border-top border-secondary">
+                        <a href="{% url 'inicio' %}" class="btn btn-outline-warning px-4">
+                            <i class="bi bi-arrow-left me-2"></i>Volver al Portal Institucional
+                        </a>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function() {
+    const colores = ['#D4AF37', '#3498db', '#e74c3c', '#2ecc71', '#9b59b6'];
+
+    document.querySelectorAll(".barra-dinamica").forEach(function(bar) {
+        let val = parseFloat(bar.getAttribute("data-pct").replace(",", ".")) || 0;
+        bar.style.width = val + "%";
+    });
+
+    document.querySelectorAll(".pregunta-bloque").forEach(function(bloque) {
+        let gradiente = [];
+        let acumulado = 0;
+
+        bloque.querySelectorAll(".opcion-item").forEach(function(item, i) {
+            let color = colores[i % colores.length];
+            let val = parseFloat(item.getAttribute("data-pct").replace(",", ".")) || 0;
+            item.querySelector(".punto-color").style.backgroundColor = color;
+            item.querySelector(".barra-dinamica").style.backgroundColor = color;
+
+            if (val > 0) {
+                gradiente.push(`${color} ${acumulado}% ${acumulado + val}%`);
+                acumulado += val;
+            }
+        });
+
+        let torta = bloque.querySelector(".torta-css");
+        if (torta) {
+            torta.style.background = gradiente.length ? `conic-gradient(${gradiente.join(", ")})` : "#1e293b";
+        }
+    });
+});
+</script>
+{% endblock %}

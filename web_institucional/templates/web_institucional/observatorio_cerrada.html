@@ -1,0 +1,34 @@
+{% extends 'web_institucional/base.html' %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-12 col-md-8 col-lg-6">
+            <div class="card text-white shadow-lg border-0 text-center" style="background-color: #07101c; border-top: 4px solid #D4AF37 !important;">
+                <div class="card-body p-4 p-md-5">
+
+                    <h3 class="text-uppercase fw-bold mb-2" style="color: #D4AF37;">Período de Votación No Vigente</h3>
+                    <p class="text-white opacity-75 small mb-4">Observatorio de la Justicia - CSCAC</p>
+
+                    <div class="p-3 rounded mb-4 text-start" style="background-color: rgba(212, 175, 55, 0.08); border-left: 3px solid #D4AF37;">
+                        <p class="small text-white mb-0">
+                            Estimado/a <strong>{{ abogado.nombre_completo }}</strong>, actualmente no hay una encuesta semestral abierta en curso. Su matrícula ya se encuentra validada en nuestro padrón oficial para la próxima convocatoria.
+                        </p>
+                    </div>
+
+                    {% if ultima_encuesta %}
+                        <a href="{% url 'resultados_encuesta' ultima_encuesta.id %}" class="btn fw-bold w-100 py-2 mb-2" style="background-color: #D4AF37; color: #07101c; border: none;">
+                            Ver Resultados Históricos ({{ ultima_encuesta.titulo }})
+                        </a>
+                    {% endif %}
+
+                    <a href="{% url 'inicio' %}" class="btn btn-outline-light btn-sm w-100 mt-2">
+                        Volver al Portal Institucional
+                    </a>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

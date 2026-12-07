@@ -28,7 +28,11 @@ def robots_txt(request):
     ]
     return HttpResponse("\n".join(lines), content_type="text/plain")
 
+def ping_view(request):
+    return HttpResponse("OK", content_type="text/plain")
+
 urlpatterns = [
+    path('ping/', ping_view, name='ping'),
     path('admin/', admin.site.urls),
     path('robots.txt', robots_txt),
     path('sitemap.xml', sitemap, {'sitemaps': {'static': StaticViewSitemap}}),

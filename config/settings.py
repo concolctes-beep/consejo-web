@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 import dj_database_url
 
@@ -24,6 +25,7 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'django.contrib.sitemaps',
+    'anymail',
 ]
 
 MIDDLEWARE = [
@@ -77,17 +79,11 @@ USE_TZ = True
 
 STATIC_URL = 'static/'
 
-# Configuración de Correo para Django 6.1
-MAILERS = {
-    "default": {
-        "BACKEND": "django.core.mail.backends.smtp.EmailBackend",
-        "OPTIONS": {
-            "host": "smtp.gmail.com",
-            "port": 587,
-            "use_tls": True,
-            "username": "concolctes@gmail.com",
-            "password": "zefc mcbu zsgu solw",
-        },
-    }
+# Configuración de Correo vía API HTTP con Brevo (evita bloqueo SMTP de Render)
+EMAIL_BACKEND = "anymail.backends.brevo.EmailBackend"
+ANYMAIL = {
+    "BREVO_API_KEY": os.environ.get("BREVO_API_KEY", ""),
 }
 DEFAULT_FROM_EMAIL = "concolctes@gmail.com"
+SERVER_EMAIL = "concolctes@gmail.com"
+

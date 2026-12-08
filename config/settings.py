@@ -24,6 +24,8 @@ INSTALLED_APPS = [
     'web_institucional',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'cloudinary_storage',
+    'cloudinary',
     'django.contrib.sitemaps',
     'anymail',
 ]
@@ -86,4 +88,20 @@ ANYMAIL = {
 }
 DEFAULT_FROM_EMAIL = "concolctes@gmail.com"
 SERVER_EMAIL = "concolctes@gmail.com"
+
+# Almacenamiento permanente de fotos y PDFs en Cloudinary (Django 6.1)
+CLOUDINARY_STORAGE = {
+    "CLOUD_NAME": os.environ.get("CLOUDINARY_CLOUD_NAME", ""),
+    "API_KEY": os.environ.get("CLOUDINARY_API_KEY", ""),
+    "API_SECRET": os.environ.get("CLOUDINARY_API_SECRET", ""),
+}
+
+STORAGES = {
+    "default": {
+        "BACKEND": "cloudinary_storage.storage.MediaCloudinaryStorage",
+    },
+    "staticfiles": {
+        "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
+    },
+}
 

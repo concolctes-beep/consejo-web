@@ -128,7 +128,22 @@ def acceso_encuesta(request):
             messages.error(request, "Su matrícula no figura aún en el padrón habilitado. Verifique el estado de remisión de su Colegio abajo.")
             return redirect('acceso_encuesta')
 
-        _enviar_pin_abogado(abogado)
+        ahora = timezone.now()
+        encuesta_activa = EncuestaSemestral.objects.filter(
+            activa=True, fecha_apertura__lte=ahora, fecha_cierre__gte=ahora
+        ).first()
+
+        if encuesta_activa and ParticipacionSemestral.objects.filter(abogado=abogado, encuesta=encuesta_activa).exists():
+            request.session['abogado_autenticado_id'] = abogado.id
+            messages.info(request, f"Bienvenido/a nuevamente, Dr./Dra. {abogado.nombre_completo}. Su voto ya fue registrado; accediendo directamente a los resultados.")
+            return redirect('resultados_encuesta', encuesta_id=encuesta_activa.id)
+
+        try:
+            _enviar_pin_abogado(abogado)
+        except Exception:
+            messages.error(request, "No se pudo enviar el PIN por correo en este momento (posible límite diario de envíos alcanzado). Por favor, intente nuevamente mañana.")
+            return redirect('acceso_encuesta')
+
         partes = abogado.correo_electronico.split('@')
         correo_oculto = f"{partes[0][:3]}***@{partes[1]}"
         messages.info(request, f"Enviamos un PIN de seguridad a su correo registrado ({correo_oculto}).")

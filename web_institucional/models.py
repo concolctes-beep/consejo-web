@@ -1,4 +1,5 @@
 from django.db import models
+from django.utils import timezone
 
 class Circunscripcion(models.Model):
     nombre = models.CharField(max_length=100, verbose_name="Nombre de la Circunscripción")
@@ -19,7 +20,7 @@ class Circunscripcion(models.Model):
 class Noticia(models.Model):
     titulo = models.CharField(max_length=200, verbose_name="Título de la Noticia")
     contenido = models.TextField(verbose_name="Contenido de la Circular / Noticia")
-    fecha_publicacion = models.DateTimeField(auto_now_add=True, verbose_name="Fecha de Publicación")
+    fecha_publicacion = models.DateTimeField(default=timezone.now, verbose_name="Fecha de Publicación")
 
     foto_principal = models.ImageField(upload_to='noticias/', verbose_name="Foto Principal", blank=True, null=True)
     fecha_vencimiento = models.DateTimeField(verbose_name="Mostrar hasta (Opcional)", blank=True, null=True)

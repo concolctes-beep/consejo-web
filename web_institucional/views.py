@@ -32,7 +32,7 @@ def inicio(request):
     ahora = timezone.now()
     noticias = Noticia.objects.filter(
         Q(fecha_vencimiento__isnull=True) | Q(fecha_vencimiento__gt=ahora)
-    ).order_by('-fecha_publicacion')[:3]
+    ).order_by('-fecha_publicacion')[:12]
     circunscripciones = Circunscripcion.objects.all()
     alerta_activa = AlertaEmergente.objects.filter(activo=True).order_by('-fecha_creacion').first()
     sede_central = Circunscripcion.objects.filter(nombre__icontains="Sede Central").first()

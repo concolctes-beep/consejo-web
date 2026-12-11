@@ -2,6 +2,16 @@
 
 {% block title %}{{ noticia.titulo }} - Consejo Superior{% endblock %}
 
+{% block extra_head %}
+    <meta property="og:title" content="{{ noticia.titulo }}">
+    <meta property="og:description" content="{{ noticia.contenido|truncatewords:25 }}">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://consejosuperior.org.ar{{ request.path }}">
+    {% if noticia.foto_principal %}
+    <meta property="og:image" content="{{ noticia.foto_principal.url }}">
+    {% endif %}
+{% endblock %}
+
 {% block content %}
 <div class="container my-5">
     <div class="row justify-content-center">
@@ -38,9 +48,69 @@
                     {{ noticia.contenido|linebreaks }}
                 </div>
 
+                <!-- Barra Institucional para Difundir la Circular (Estilo Dorado CSCAC) -->
+                <div class="mt-5 pt-4 border-top border-warning">
+                    <div class="d-flex flex-column align-items-center justify-content-center gap-3">
+                        <span class="text-warning text-uppercase fw-semibold" style="font-size: 0.85rem; letter-spacing: 1px;">
+                            <i class="bi bi-share-fill me-1"></i> Difundir Circular Oficial:
+                        </span>
+
+                        <div class="d-flex flex-wrap gap-2">
+                            <!-- WhatsApp -->
+                            <a id="btn-compartir-wa" href="#" target="_blank" rel="noopener noreferrer"
+                               class="btn btn-outline-warning btn-sm px-3 d-inline-flex align-items-center gap-2">
+                                <i class="bi bi-whatsapp"></i> WhatsApp
+                            </a>
+
+                            <!-- Facebook -->
+                            <a id="btn-compartir-fb" href="#" target="_blank" rel="noopener noreferrer"
+                               class="btn btn-outline-warning btn-sm px-3 d-inline-flex align-items-center gap-2">
+                                <i class="bi bi-facebook"></i> Facebook
+                            </a>
+
+                            <!-- X (Twitter) -->
+                            <a id="btn-compartir-x" href="#" target="_blank" rel="noopener noreferrer"
+                               class="btn btn-outline-warning btn-sm px-3 d-inline-flex align-items-center gap-2">
+                                <i class="bi bi-twitter-x"></i> X
+                            </a>
+
+                            <!-- Copiar Enlace Directo -->
+                            <button type="button" id="btn-copiar-enlace"
+                                    class="btn btn-dorado btn-sm px-3 d-inline-flex align-items-center gap-2">
+                                <i class="bi bi-link-45deg"></i> <span id="texto-copiar">Copiar enlace</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
             </div>
 
         </div>
     </div>
 </div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const urlNoticia = window.location.href;
+    const tituloNoticia = "{{ noticia.titulo|escapejs }}";
+    const textoWhatsApp = encodeURIComponent("📌 *Consejo Superior de Colegios de Abogados de Corrientes*\n\n" + tituloNoticia + "\n\nLeer circular completa: " + urlNoticia);
+
+    const proto = "https:" + "//";
+    document.getElementById("btn-compartir-wa").href = proto + "api.whatsapp." + "com/send?text=" + textoWhatsApp;
+    document.getElementById("btn-compartir-fb").href = proto + "www.facebook." + "com/sharer/sharer.php?u=" + encodeURIComponent(urlNoticia);
+    document.getElementById("btn-compartir-x").href = proto + "twitter." + "com/intent/tweet?text=" + encodeURIComponent(tituloNoticia) + "&url=" + encodeURIComponent(urlNoticia);
+
+    const btnCopiar = document.getElementById("btn-copiar-enlace");
+    const textoCopiar = document.getElementById("texto-copiar");
+
+    btnCopiar.addEventListener("click", function () {
+        navigator.clipboard.writeText(urlNoticia).then(function () {
+            textoCopiar.textContent = "¡Enlace copiado!";
+            setTimeout(function () {
+                textoCopiar.textContent = "Copiar enlace";
+            }, 3000);
+        });
+    });
+});
+</script>
 {% endblock %}

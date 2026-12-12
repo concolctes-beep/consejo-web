@@ -59,24 +59,35 @@ def detalle_noticia(request, noticia_id):
 
 
 def autoridades(request):
+    enviado = False
+    error_envio = False
     if request.method == 'POST':
         nombre = request.POST.get('nombre_completo')
         correo_usuario = request.POST.get('email')
         asunto_motivo = request.POST.get('asunto')
         mensaje_cuerpo = request.POST.get('mensaje')
-
+        
         contenido_completo = f"Nombre: {nombre}\nCorreo: {correo_usuario}\n\nMensaje:\n{mensaje_cuerpo}"
         
-        send_mail(
-            subject=f"Contacto Web: {asunto_motivo}",
-            message=contenido_completo,
-            from_email=None,
-            recipient_list=['Consejosupctes@hotmail.com'],
-            fail_silently=False,
-        )
-
+        try:
+            send_mail(
+                subject=f"Contacto Web: {asunto_motivo}",
+                message=contenido_completo,
+                from_email=None,
+                recipient_list=['Consejosupctes@hotmail.com'],
+                fail_silently=False,
+            )
+            enviado = True
+        except Exception as e:
+            print("ERROR ENVIO CONTACTO AUTORIDADES:", e)
+            error_envio = True
+        
     comision = Autoridad.objects.all()
-    return render(request, 'web_institucional/autoridades.html', {'comision': comision})
+    return render(request, 'web_institucional/autoridades.html', {
+        'comision': comision,
+        'enviado': enviado,
+        'error_envio': error_envio,
+    })
 
 
 def reglamentos_view(request):

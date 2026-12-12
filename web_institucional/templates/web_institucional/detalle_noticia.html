@@ -74,6 +74,11 @@
                                 <i class="bi bi-twitter-x"></i> X
                             </a>
 
+                            <button type="button" id="btn-compartir-ig"
+                                    class="btn btn-outline-warning btn-sm px-3 d-inline-flex align-items-center gap-2">
+                                <i class="bi bi-instagram"></i> <span id="texto-ig">Instagram</span>
+                            </button>
+
                             <!-- Copiar Enlace Directo -->
                             <button type="button" id="btn-copiar-enlace"
                                     class="btn btn-dorado btn-sm px-3 d-inline-flex align-items-center gap-2">
@@ -99,6 +104,17 @@ document.addEventListener("DOMContentLoaded", function () {
     document.getElementById("btn-compartir-wa").href = proto + "api.whatsapp." + "com/send?text=" + textoWhatsApp;
     document.getElementById("btn-compartir-fb").href = proto + "www.facebook." + "com/sharer/sharer.php?u=" + encodeURIComponent(urlNoticia);
     document.getElementById("btn-compartir-x").href = proto + "twitter." + "com/intent/tweet?text=" + encodeURIComponent(tituloNoticia) + "&url=" + encodeURIComponent(urlNoticia);
+
+    const btnIg = document.getElementById("btn-compartir-ig");
+    const textoIg = document.getElementById("texto-ig");
+    btnIg.addEventListener("click", function () {
+        navigator.clipboard.writeText(urlNoticia).then(function () {
+            textoIg.textContent = "¡Copiado para IG!";
+            setTimeout(function () {
+                textoIg.textContent = "Instagram";
+            }, 3000);
+        });
+    });
 
     const btnCopiar = document.getElementById("btn-copiar-enlace");
     const textoCopiar = document.getElementById("texto-copiar");
